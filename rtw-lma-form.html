@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LMA Case Intake</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #D81258;
+    --pink-light: #F06A96;
+    --pink-pale: #FEF0F4;
+    --dark: #1A1A1A;
+    --mid: #6B6B6B;
+    --light: #F2F2F2;
+    --border: #E2E2E2;
+    --white: #FFFFFF;
+    --bg: #FAFAFA;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', 'Segoe UI', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--dark);
+    min-height: 100vh;
+    padding-bottom: 80px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* Header */
+  .header {
+    background: var(--white);
+    padding: 22px 24px 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 1px 0 var(--border);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .header h1 {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--dark);
+    letter-spacing: -0.02em;
+  }
+
+  .header-tag {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--mid);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* Progress bar - thicker, gradient, with percentage */
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 14px;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 6px;
+    background: var(--light);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--pink), var(--pink-light));
+    width: 0%;
+    transition: width 0.4s ease;
+    border-radius: 10px;
+  }
+
+  .progress-pct {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--pink);
+    min-width: 34px;
+    text-align: right;
+  }
+
+  /* Content */
+  .content {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 24px 18px;
+  }
+
+  /* Section */
+  .section {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 22px 20px;
+    margin-bottom: 14px;
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .section-number {
+    width: 30px;
+    height: 30px;
+    background: var(--pink);
+    color: var(--white);
+    border-radius: 50%;
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--dark);
+    letter-spacing: -0.01em;
+  }
+
+  .section-subtitle {
+    font-size: 12px;
+    color: var(--mid);
+    margin-top: 2px;
+  }
+
+  /* Field labels - consistent everywhere */
+  .field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--mid);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 8px;
+  }
+
+  /* All text inputs and textareas - single consistent style */
+  input[type="text"],
+  input[type="date"],
+  textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-size: 14px;
+    color: var(--dark);
+    background: var(--white);
+    font-family: inherit;
+    -webkit-appearance: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  input[type="text"]:focus,
+  input[type="date"]:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--pink);
+    box-shadow: 0 0 0 3px rgba(216,18,88,0.08);
+  }
+
+  textarea {
+    resize: none;
+    min-height: 88px;
+    line-height: 1.55;
+  }
+
+  input::placeholder,
+  textarea::placeholder { color: #C0C0C0; }
+
+  /* Field wrapper */
+  .field { margin-bottom: 18px; }
+  .field:last-child { margin-bottom: 0; }
+
+  /* Row grid */
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .row:last-child { margin-bottom: 0; }
+
+  /* Pill */
+  .pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .pill {
+    padding: 9px 16px;
+    border-radius: 50px;
+    border: 1.5px solid var(--border);
+    background: var(--white);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--dark);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: inherit;
+    line-height: 1;
+  }
+
+  .pill:hover { border-color: var(--pink-light); color: var(--pink); }
+
+  .pill.selected {
+    background: var(--pink);
+    border-color: var(--pink);
+    color: var(--white);
+    font-weight: 600;
+  }
+
+  /* Stepper */
+  .stepper {
+    display: flex;
+    align-items: center;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    width: fit-content;
+  }
+
+  .stepper button {
+    width: 46px;
+    height: 46px;
+    border: none;
+    background: var(--light);
+    font-size: 22px;
+    color: var(--dark);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+    font-family: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .stepper button:hover { background: var(--pink-pale); }
+  .stepper button:active { background: var(--pink); color: var(--white); }
+
+  .stepper .value {
+    min-width: 56px;
+    text-align: center;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--dark);
+    border-left: 1.5px solid var(--border);
+    border-right: 1.5px solid var(--border);
+    line-height: 46px;
+  }
+
+  .stepper-label {
+    font-size: 13px;
+    color: var(--mid);
+    margin-top: 8px;
+    font-weight: 500;
+  }
+
+  .capacity-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  /* Restriction rows */
+  .r-row { margin-bottom: 18px; }
+  .r-row:last-child { margin-bottom: 0; }
+
+  /* Voc cards */
+  .voc-card {
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 10px;
+  }
+
+  .voc-card.active { border-color: rgba(216,18,88,0.25); }
+
+  .voc-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .voc-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--pink);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+  }
+
+  .voc-remove {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: none;
+    background: var(--light);
+    color: var(--mid);
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .voc-remove:hover { background: var(--pink); color: var(--white); }
+
+  .voc-card input[type="text"] {
+    padding: 11px 14px;
+    font-size: 14px;
+  }
+
+  .voc-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .voc-ntd-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--mid);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    display: block;
+    margin-bottom: 8px;
+    margin-top: 12px;
+  }
+
+  .add-option {
+    width: 100%;
+    padding: 13px;
+    border: 1.5px dashed var(--border);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--mid);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .add-option:hover { border-color: var(--pink); color: var(--pink); background: var(--pink-pale); }
+
+  /* Future badge */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--pink-pale);
+    color: var(--pink);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* Upload section */
+  .upload-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 22px 20px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+
+  .redact-notice {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    background: var(--pink-pale);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--pink);
+    line-height: 1.5;
+    margin-bottom: 14px;
+  }
+
+  .redact-notice svg { flex-shrink: 0; margin-top: 1px; }
+
+  .file-upload {
+    border: 1.5px dashed var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    position: relative;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    background: var(--bg);
+  }
+
+  .file-upload:hover { border-color: var(--pink); background: var(--pink-pale); }
+  .file-upload-text { font-size: 13px; color: var(--mid); margin-top: 8px; }
+  .file-upload-text span { color: var(--pink); font-weight: 600; text-decoration: underline; }
+  .file-upload-sub { font-size: 12px; color: #BDBDBD; margin-top: 4px; }
+
+  /* Submit */
+  .submit-wrap {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 8px 18px 0;
+  }
+
+  .submit-btn {
+    width: 100%;
+    padding: 18px;
+    background: var(--pink);
+    color: var(--white);
+    border: none;
+    border-radius: var(--radius);
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: -0.01em;
+    transition: all 0.2s;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .submit-btn:hover {
+    background: #B8104A;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 24px rgba(216,18,88,0.28);
+  }
+
+  .submit-btn:active { transform: translateY(0); }
+
+  .submit-note {
+    text-align: center;
+    font-size: 12px;
+    color: var(--mid);
+    margin-top: 12px;
+    line-height: 1.6;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--dark);
+    color: var(--white);
+    padding: 14px 26px;
+    border-radius: 40px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    z-index: 200;
+    white-space: nowrap;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 420px) {
+    .capacity-row, .row, .voc-row { grid-template-columns: 1fr; gap: 12px; }
+    .header h1 { font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <h1>New LMA Case</h1>
+    <span class="header-tag">Labour Market Analysis</span>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="progress-pct" id="progressPct">0%</div>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- Upload (top) -->
+  <div class="upload-card">
+    <div class="section-header">
+      <div style="width:30px;height:30px;background:var(--light);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M7.5 2v8M5 5l2.5-3 2.5 3M2 12h11" stroke="#6B6B6B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div>
+        <div class="section-title">Auto-populate from Report</div>
+        <div class="section-subtitle">Upload a redacted vocational assessment to fill the form automatically</div>
+      </div>
+    </div>
+
+    <div class="badge">
+      <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="4.5" stroke="#D81258"/><path d="M5 3v2.5L6.5 7" stroke="#D81258" stroke-linecap="round"/></svg>
+      Coming soon -- auto-population from report
+    </div>
+
+    <div class="redact-notice">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="#D81258" stroke-width="1.5"/><path d="M8 5v3M8 10v1" stroke="#D81258" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span>Remove worker name, date of birth, address, and any other personal identifiers before including. Only clinically and vocationally relevant content should be submitted.</span>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Upload Redacted Report</label>
+      <div class="file-upload">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 15V3M12 3l-4 4M12 3l4 4" stroke="#D81258" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 15v4a2 2 0 002 2h14a2 2 0 002-2v-4" stroke="#6B6B6B" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <div class="file-upload-text">Drop file here or <span>browse</span></div>
+        <div class="file-upload-sub">Word or PDF, personal identifiers removed</div>
+        <input type="file" accept=".docx,.pdf" style="position:absolute;inset:0;opacity:0;cursor:pointer">
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. Case Details -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-number">1</div>
+      <div>
+        <div class="section-title">Case Details</div>
+        <div class="section-subtitle">Reference information for this case</div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label class="field-label">Case ID</label>
+        <input type="text" id="caseId" placeholder="e.g. 8067639">
+      </div>
+      <div class="field">
+        <label class="field-label">Referral Date</label>
+        <input type="date" id="referralDate">
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Vocational Options -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-number">2</div>
+      <div>
+        <div class="section-title">Vocational Options</div>
+        <div class="section-subtitle">From the vocational assessment report</div>
+      </div>
+    </div>
+    <div class="badge">
+      <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="4.5" stroke="#D81258"/><path d="M5 3v2.5L6.5 7" stroke="#D81258" stroke-linecap="round"/></svg>
+      ANZSCO auto-search coming soon
+    </div>
+    <div id="vocCards">
+      <div class="voc-card active" id="voc-0">
+        <div class="voc-card-header">
+          <span class="voc-label">Option 1</span>
+        </div>
+        <div class="voc-row">
+          <input type="text" placeholder="ANZSCO Code" data-voc="0" data-field="code">
+          <input type="text" placeholder="Occupation Name" data-voc="0" data-field="name">
+        </div>
+        <span class="voc-ntd-label">NTD Approval</span>
+        <div class="pill-group">
+          <div class="pill" data-voc="0" data-ntd="approved" onclick="selectNTD(this)">Approved</div>
+          <div class="pill" data-voc="0" data-ntd="pending" onclick="selectNTD(this)">Pending</div>
+          <div class="pill" data-voc="0" data-ntd="awaiting" onclick="selectNTD(this)">Awaiting</div>
+        </div>
+      </div>
+    </div>
+    <button class="add-option" onclick="addVocOption()" id="addVocBtn">
+      <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M7.5 2.5v10M2.5 7.5h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      Add another option
+    </button>
+  </div>
+
+  <!-- 3. Capacity -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-number">3</div>
+      <div>
+        <div class="section-title">Approved Capacity</div>
+        <div class="section-subtitle">As certified by the treating doctor</div>
+      </div>
+    </div>
+    <div class="capacity-row">
+      <div>
+        <div class="stepper">
+          <button onclick="adj('hours',-1)">−</button>
+          <div class="value" id="hoursVal">4</div>
+          <button onclick="adj('hours',1)">+</button>
+        </div>
+        <div class="stepper-label">Hours per day</div>
+      </div>
+      <div>
+        <div class="stepper">
+          <button onclick="adj('days',-1)">−</button>
+          <div class="value" id="daysVal">2</div>
+          <button onclick="adj('days',1)">+</button>
+        </div>
+        <div class="stepper-label">Days per week</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Restrictions -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-number">4</div>
+      <div>
+        <div class="section-title">Restrictions</div>
+        <div class="section-subtitle">From the certificate of capacity</div>
+      </div>
+    </div>
+
+    <div class="r-row">
+      <label class="field-label">Lifting Limit</label>
+      <div class="pill-group">
+        <div class="pill" onclick="sp(this,'lifting')">None</div>
+        <div class="pill" onclick="sp(this,'lifting')">Up to 5kg</div>
+        <div class="pill" onclick="sp(this,'lifting')">Up to 10kg</div>
+        <div class="pill" onclick="sp(this,'lifting')">Up to 15kg</div>
+        <div class="pill" onclick="sp(this,'lifting')">Unrestricted</div>
+      </div>
+    </div>
+
+    <div class="r-row">
+      <label class="field-label">Sitting Tolerance</label>
+      <div class="pill-group">
+        <div class="pill" onclick="sp(this,'sitting')">Short</div>
+        <div class="pill" onclick="sp(this,'sitting')">Moderate</div>
+        <div class="pill" onclick="sp(this,'sitting')">Prolonged</div>
+        <div class="pill" onclick="sp(this,'sitting')">Unrestricted</div>
+      </div>
+    </div>
+
+    <div class="r-row">
+      <label class="field-label">Standing Tolerance</label>
+      <div class="pill-group">
+        <div class="pill" onclick="sp(this,'standing')">Short</div>
+        <div class="pill" onclick="sp(this,'standing')">Moderate</div>
+        <div class="pill" onclick="sp(this,'standing')">Prolonged</div>
+        <div class="pill" onclick="sp(this,'standing')">Unrestricted</div>
+      </div>
+    </div>
+
+    <div class="r-row">
+      <label class="field-label">Driving Tolerance</label>
+      <div class="pill-group">
+        <div class="pill" onclick="sp(this,'driving')">Short</div>
+        <div class="pill" onclick="sp(this,'driving')">Moderate</div>
+        <div class="pill" onclick="sp(this,'driving')">Prolonged</div>
+        <div class="pill" onclick="sp(this,'driving')">Unrestricted</div>
+      </div>
+    </div>
+
+    <div class="r-row">
+      <label class="field-label">Work Type</label>
+      <div class="pill-group">
+        <div class="pill" onclick="sp(this,'worktype')">Sedentary</div>
+        <div class="pill" onclick="sp(this,'worktype')">Light duties</div>
+        <div class="pill" onclick="sp(this,'worktype')">Medium</div>
+        <div class="pill" onclick="sp(this,'worktype')">Unrestricted</div>
+      </div>
+    </div>
+
+    <div class="r-row">
+      <label class="field-label">Additional Restrictions</label>
+      <textarea id="addRestrictions" placeholder="Any other restrictions noted on the certificate of capacity..."></textarea>
+    </div>
+  </div>
+
+  <!-- 5. Location -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-number">5</div>
+      <div>
+        <div class="section-title">Location and Work Arrangement</div>
+        <div class="section-subtitle">Worker's location and flexibility</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Suburb</label>
+      <input type="text" id="suburb" placeholder="e.g. Newtown">
+    </div>
+
+    <div class="r-row">
+      <label class="field-label">State</label>
+      <div class="pill-group">
+        <div class="pill" onclick="sp(this,'state')">NSW</div>
+        <div class="pill" onclick="sp(this,'state')">VIC</div>
+        <div class="pill" onclick="sp(this,'state')">QLD</div>
+        <div class="pill" onclick="sp(this,'state')">WA</div>
+        <div class="pill" onclick="sp(this,'state')">SA</div>
+        <div class="pill" onclick="sp(this,'state')">TAS</div>
+        <div class="pill" onclick="sp(this,'state')">ACT</div>
+        <div class="pill" onclick="sp(this,'state')">NT</div>
+      </div>
+    </div>
+
+    <div class="r-row">
+      <label class="field-label">Travel Distance</label>
+      <div class="pill-group">
+        <div class="pill" onclick="sp(this,'travel')">Local only</div>
+        <div class="pill" onclick="sp(this,'travel')">Up to 30km</div>
+        <div class="pill" onclick="sp(this,'travel')">Up to 60km</div>
+        <div class="pill" onclick="sp(this,'travel')">Open</div>
+      </div>
+    </div>
+
+    <div class="r-row">
+      <label class="field-label">Remote Work</label>
+      <div class="pill-group">
+        <div class="pill" onclick="sp(this,'remote')">Yes</div>
+        <div class="pill" onclick="sp(this,'remote')">Possible</div>
+        <div class="pill" onclick="sp(this,'remote')">No</div>
+      </div>
+    </div>
+
+    <div class="r-row">
+      <label class="field-label">Relocation Considered</label>
+      <div class="pill-group">
+        <div class="pill" onclick="sp(this,'relocation')">Yes</div>
+        <div class="pill" onclick="sp(this,'relocation')">No</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Skills -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-number">6</div>
+      <div>
+        <div class="section-title">Skills and Experience</div>
+        <div class="section-subtitle">Key background relevant to vocational options</div>
+      </div>
+    </div>
+
+    <div class="r-row">
+      <label class="field-label">Highest Qualification</label>
+      <div class="pill-group">
+        <div class="pill" onclick="sp(this,'qual')">Year 12</div>
+        <div class="pill" onclick="sp(this,'qual')">Cert III</div>
+        <div class="pill" onclick="sp(this,'qual')">Cert IV</div>
+        <div class="pill" onclick="sp(this,'qual')">Diploma</div>
+        <div class="pill" onclick="sp(this,'qual')">Degree</div>
+        <div class="pill" onclick="sp(this,'qual')">Postgrad</div>
+      </div>
+    </div>
+
+    <div class="r-row">
+      <label class="field-label">Computer Skills</label>
+      <div class="pill-group">
+        <div class="pill" onclick="sp(this,'computer')">Basic</div>
+        <div class="pill" onclick="sp(this,'computer')">Average</div>
+        <div class="pill" onclick="sp(this,'computer')">Above average</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Transferable Skills</label>
+      <textarea id="skills" placeholder="Summarise key skills relevant to the vocational options, e.g. admin background, customer service, data entry, MS Office..."></textarea>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Licences and Certifications</label>
+      <textarea id="licences" placeholder="e.g. NSW Driver's Licence, First Aid, Working with Children Check..." style="min-height:72px"></textarea>
+    </div>
+  </div>
+
+</div>
+
+<!-- Submit -->
+<div class="submit-wrap">
+  <button class="submit-btn" id="submitBtn" onclick="submitForm()">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10l4 4 8-8" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Run Analysis
+  </button>
+  <div class="submit-note">Case data will be sent to your LMA case log.<br>You will be notified when the call list is ready.</div>
+</div>
+
+<div class="toast" id="toast">Case submitted. Analysis underway.</div>
+
+<script>
+  const SHEET_URL = 'https://script.google.com/macros/s/AKfycbzJuAAQwgkzLdTdAZsmOJNBGmBinQDproJNzSESGq15QKvylbtYJVFxQB0hSRPEtr_e/exec';
+
+  let hours = 4, days = 2, vocCount = 1;
+  const maxVoc = 4;
+  const pills = {};
+
+  function adj(type, d) {
+    if (type === 'hours') { hours = Math.max(1, Math.min(10, hours + d)); document.getElementById('hoursVal').textContent = hours; }
+    else { days = Math.max(1, Math.min(7, days + d)); document.getElementById('daysVal').textContent = days; }
+    prog();
+  }
+
+  function sp(el, group) {
+    el.closest('.pill-group').querySelectorAll('.pill').forEach(p => p.classList.remove('selected'));
+    el.classList.add('selected');
+    pills[group] = el.textContent.trim();
+    prog();
+  }
+
+  function selectNTD(el) {
+    document.getElementById('voc-' + el.dataset.voc).querySelectorAll('[data-ntd]').forEach(p => p.classList.remove('selected'));
+    el.classList.add('selected');
+    prog();
+  }
+
+  function addVocOption() {
+    if (vocCount >= maxVoc) return;
+    const i = vocCount++;
+    const c = document.createElement('div');
+    c.className = 'voc-card active';
+    c.id = 'voc-' + i;
+    c.innerHTML = `
+      <div class="voc-card-header">
+        <span class="voc-label">Option ${i+1}</span>
+        <button class="voc-remove" onclick="rmVoc(${i})">×</button>
+      </div>
+      <div class="voc-row">
+        <input type="text" placeholder="ANZSCO Code" data-voc="${i}" data-field="code">
+        <input type="text" placeholder="Occupation Name" data-voc="${i}" data-field="name">
+      </div>
+      <span class="voc-ntd-label">NTD Approval</span>
+      <div class="pill-group">
+        <div class="pill" data-voc="${i}" data-ntd="approved" onclick="selectNTD(this)">Approved</div>
+        <div class="pill" data-voc="${i}" data-ntd="pending" onclick="selectNTD(this)">Pending</div>
+        <div class="pill" data-voc="${i}" data-ntd="awaiting" onclick="selectNTD(this)">Awaiting</div>
+      </div>`;
+    document.getElementById('vocCards').appendChild(c);
+    c.querySelectorAll('input').forEach(el => el.addEventListener('input', prog));
+    if (vocCount >= maxVoc) document.getElementById('addVocBtn').style.display = 'none';
+    prog();
+  }
+
+  function rmVoc(i) {
+    document.getElementById('voc-' + i)?.remove();
+    vocCount--;
+    document.getElementById('addVocBtn').style.display = '';
+    prog();
+  }
+
+  function prog() {
+    const checks = [
+      document.getElementById('caseId').value.trim(),
+      document.getElementById('referralDate').value,
+      document.querySelector('[data-field="code"]')?.value.trim(),
+      document.querySelector('[data-field="name"]')?.value.trim(),
+      pills['lifting'], pills['sitting'], pills['standing'], pills['worktype'],
+      pills['state'], pills['remote'],
+    ];
+    const pct = Math.round(checks.filter(Boolean).length / checks.length * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressPct').textContent = pct + '%';
+  }
+
+  document.querySelectorAll('input, textarea').forEach(el => el.addEventListener('input', prog));
+
+  function submitForm() {
+    const vocs = [];
+    document.querySelectorAll('.voc-card').forEach((card, i) => {
+      const code = card.querySelector('[data-field="code"]')?.value || '';
+      const name = card.querySelector('[data-field="name"]')?.value || '';
+      const ntd = card.querySelector('[data-ntd].selected')?.textContent || 'Not set';
+      vocs.push(code || name ? `${name} (${code}) - NTD: ${ntd}` : '');
+    });
+
+    const prompt = `New LMA case. Please run the pipeline with the following inputs:
+
+Case ID: ${document.getElementById('caseId').value || 'Not provided'}
+Referral Date: ${document.getElementById('referralDate').value || 'Not provided'}
+
+Vocational Options:
+${vocs.filter(Boolean).map((v,i)=>`  Option ${i+1}: ${v}`).join('\n') || '  Not provided'}
+
+Approved Capacity: ${hours} hours/day, ${days} days/week
+
+Restrictions:
+  Lifting: ${pills['lifting'] || 'Not set'}
+  Sitting: ${pills['sitting'] || 'Not set'}
+  Standing: ${pills['standing'] || 'Not set'}
+  Driving: ${pills['driving'] || 'Not set'}
+  Work type: ${pills['worktype'] || 'Not set'}
+  Additional: ${document.getElementById('addRestrictions')?.value || 'None'}
+
+Location:
+  Suburb: ${document.getElementById('suburb')?.value || 'Not provided'}
+  State: ${pills['state'] || 'Not set'}
+  Travel distance: ${pills['travel'] || 'Not set'}
+  Remote work: ${pills['remote'] || 'Not set'}
+  Relocation: ${pills['relocation'] || 'Not set'}
+
+Skills:
+  Qualification: ${pills['qual'] || 'Not set'}
+  Computer skills: ${pills['computer'] || 'Not set'}
+  Transferable skills: ${document.getElementById('skills')?.value || 'Not provided'}
+  Licences and certifications: ${document.getElementById('licences')?.value || 'Not provided'}
+
+Start with Step 1 and work through the pipeline. Stop at Step 7 (ranked call list) and wait for call notes before generating the report.`;
+
+    const payload = {
+      caseId: document.getElementById('caseId').value,
+      referralDate: document.getElementById('referralDate').value,
+      voc1: vocs[0]||'', voc2: vocs[1]||'', voc3: vocs[2]||'', voc4: vocs[3]||'',
+      hoursPerDay: hours, daysPerWeek: days,
+      lifting: pills['lifting']||'', sitting: pills['sitting']||'',
+      standing: pills['standing']||'', driving: pills['driving']||'',
+      workType: pills['worktype']||'',
+      additionalRestrictions: document.getElementById('addRestrictions')?.value||'',
+      suburb: document.getElementById('suburb')?.value||'',
+      state: pills['state']||'', travelDistance: pills['travel']||'',
+      remoteWork: pills['remote']||'', relocation: pills['relocation']||'',
+      qualification: pills['qual']||'', computerSkills: pills['computer']||'',
+      transferableSkills: document.getElementById('skills')?.value||'',
+      licences: document.getElementById('licences')?.value||'',
+      fullPrompt: prompt
+    };
+
+    const btn = document.getElementById('submitBtn');
+    btn.innerHTML = 'Submitting...';
+    btn.style.opacity = '0.7';
+    btn.disabled = true;
+
+    fetch(SHEET_URL, {
+      method: 'POST', mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(() => {
+      btn.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10l4 4 8-8" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Submitted`;
+      btn.style.opacity = '1';
+      btn.style.background = '#1A9E5C';
+      const t = document.getElementById('toast');
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 4000);
+    }).catch(() => {
+      btn.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10l4 4 8-8" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Run Analysis`;
+      btn.style.opacity = '1';
+      btn.disabled = false;
+    });
+
+    navigator.clipboard.writeText(prompt).catch(() => {});
+  }
+
+  document.getElementById('referralDate').value = new Date().toISOString().split('T')[0];
+</script>
+</body>
+</html>
