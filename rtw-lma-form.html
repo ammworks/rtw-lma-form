@@ -959,22 +959,41 @@ Start with Step 1 and work through the pipeline. Stop at Step 7 (ranked call lis
     btn.style.opacity = '0.7';
     btn.disabled = true;
 
-    fetch(SHEET_URL, {
-      method: 'POST', mode: 'no-cors',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    }).then(() => {
+    // Build a hidden form and submit via iframe to bypass CORS
+    const iframe = document.createElement('iframe');
+    iframe.name = 'hidden_iframe';
+    iframe.style.display = 'none';
+    document.body.appendChild(iframe);
+
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = SHEET_URL;
+    form.target = 'hidden_iframe';
+    form.style.display = 'none';
+
+    // Add all fields as hidden inputs
+    Object.entries(payload).forEach(([key, value]) => {
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = key;
+      input.value = value;
+      form.appendChild(input);
+    });
+
+    document.body.appendChild(form);
+
+    iframe.onload = function() {
       btn.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10l4 4 8-8" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Submitted`;
       btn.style.opacity = '1';
       btn.style.background = '#1A9E5C';
       const t = document.getElementById('toast');
       t.classList.add('show');
       setTimeout(() => t.classList.remove('show'), 4000);
-    }).catch(() => {
-      btn.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10l4 4 8-8" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Run Analysis`;
-      btn.style.opacity = '1';
-      btn.disabled = false;
-    });
+      document.body.removeChild(form);
+      document.body.removeChild(iframe);
+    };
+
+    form.submit();
 
     navigator.clipboard.writeText(prompt).catch(() => {});
   }
