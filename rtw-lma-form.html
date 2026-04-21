@@ -813,7 +813,7 @@
     <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10l4 4 8-8" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
     Run Analysis
   </button>
-  <div class="submit-note">Case data will be sent to your LMA case log.<br>You will be notified when the call list is ready.</div>
+  <div class="submit-note">Case data will be sent to your LMA case log.<br>You will be notified when the call list is ready.<br><span style="color:#BDBDBD;font-size:11px;">v4 -- 22 Apr 2026</span></div>
 </div>
 
 <div class="toast" id="toast">Case submitted. Analysis underway.</div>
@@ -959,41 +959,27 @@ Start with Step 1 and work through the pipeline. Stop at Step 7 (ranked call lis
     btn.style.opacity = '0.7';
     btn.disabled = true;
 
-    // Build a hidden form and submit via iframe to bypass CORS
-    const iframe = document.createElement('iframe');
-    iframe.name = 'hidden_iframe';
-    iframe.style.display = 'none';
-    document.body.appendChild(iframe);
+    // Submit to Google Forms -- no CORS issues
+    const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfxE2WSE0iSReeCtEJkD8gHXusD4CfrDB2XERDQggM59vaNUA/formResponse';
+    const formData = new FormData();
+    formData.append('entry.1456692414', prompt);
 
-    const form = document.createElement('form');
-    form.method = 'POST';
-    form.action = SHEET_URL;
-    form.target = 'hidden_iframe';
-    form.style.display = 'none';
-
-    // Add all fields as hidden inputs
-    Object.entries(payload).forEach(([key, value]) => {
-      const input = document.createElement('input');
-      input.type = 'hidden';
-      input.name = key;
-      input.value = value;
-      form.appendChild(input);
-    });
-
-    document.body.appendChild(form);
-
-    iframe.onload = function() {
+    fetch(FORM_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      body: formData
+    }).then(() => {
       btn.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10l4 4 8-8" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Submitted`;
       btn.style.opacity = '1';
       btn.style.background = '#1A9E5C';
       const t = document.getElementById('toast');
       t.classList.add('show');
       setTimeout(() => t.classList.remove('show'), 4000);
-      document.body.removeChild(form);
-      document.body.removeChild(iframe);
-    };
-
-    form.submit();
+    }).catch(() => {
+      btn.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10l4 4 8-8" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Run Analysis`;
+      btn.style.opacity = '1';
+      btn.disabled = false;
+    });
 
     navigator.clipboard.writeText(prompt).catch(() => {});
   }
